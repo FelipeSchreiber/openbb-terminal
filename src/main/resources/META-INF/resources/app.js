@@ -243,6 +243,121 @@ $("search-form").addEventListener("submit", async event => {
 });
 
 $("watch-button").addEventListener("click", () => updateWatchlist(currentSymbol, !watchlist.includes(currentSymbol)));
+
+let endpointCatalog = [];
+let selectedEndpoint = null;
+
+async function loadEndpointCatalog() {
+  const count = $("endpoint-count");
+  try {
+    const payload = await get("/api/explorer/catalog");
+    endpointCatalog = (payload.endpoints || []).filter(item => item.path && item.method);
+    count.textContent = endpointCatalog.length + " ENDPOINTS";
+    renderEndpointList();
+  } catch (error) {
+    count.textContent = "CATALOG UNAVAILABLE";
+    message($("endpoint-list"), error.message, true);
+  }
+}
+
+function renderEndpointList() {
+  const list = $("endpoint-list");
+  list.replaceChildren();
+  const term = $("endpoint-search").value.trim().toLowerCase();
+  const service = $("explorer-service").value;
+  const filtered = endpointCatalog.filter(item =>
+    (service === "all" || item.service === service) &&
+    [item.path, item.summary, item.service, item.method].join(" ").toLowerCase().includes(term));
+  for (const item of filtered) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "endpoint-item";
+    button.classList.toggle("selected", selectedEndpoint === item);
+    const method = document.createElement("strong");
+    method.textContent = item.method;
+    const path = document.createElement("span");
+    path.textContent = item.path;
+    const serviceTag = document.createElement("small");
+    serviceTag.textContent = item.service.toUpperCase() + " · " + (item.summary || "");
+    button.append(method, path, serviceTag);
+    button.addEventListener("click", () => selectEndpoint(item));
+    list.append(button);
+  }
+  if (!filtered.length) message(list, "No endpoints match this filter.");
+}
+
+function selectEndpoint(item) {
+  selectedEndpoint = item;
+  $("endpoint-description").textContent = item.service.toUpperCase() + " · " + item.method + " " + item.path + " · " + (item.summary || "");
+  const fields = $("endpoint-parameters");
+  fields.replaceChildren();
+  for (const parameter of item.parameters || []) {
+    const label = document.createElement("label");
+    label.textContent = parameter.name + (parameter.required ? " *" : "") + " (" + (parameter.in || "query") + ")";
+    const input = document.createElement("input");
+    input.name = parameter.name;
+    input.dataset.location = parameter.in || "query";
+    input.required = Boolean(parameter.required);
+    input.placeholder = parameter.description || parameter.name;
+    const schema = parameter.schema || {};
+    if (schema.default !== undefined) input.value = schema.default;
+    else if (schema.type === "integer" || schema.type === "number") input.type = "number";
+    else if (schema.type === "boolean") input.type = "text";
+    if (schema.enum) {
+      const select = document.createElement("select");
+      for (const value of schema.enum) {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        select.append(option);
+      }
+      select.name = parameter.name;
+      select.dataset.location = parameter.in || "query";
+      select.required = Boolean(parameter.required);
+      label.append(select);
+    } else label.append(input);
+    fields.append(label);
+  }
+  const hasBody = item.method === "POST" || (item.requestBody && Object.keys(item.requestBody).length > 0);
+  $("body-label").hidden = !hasBody;
+  $("endpoint-body").value = "{}";
+  $("endpoint-result").textContent = "Ready.";
+  renderEndpointList();
+}
+
+$("endpoint-search").addEventListener("input", renderEndpointList);
+$("explorer-service").addEventListener("change", renderEndpointList);
+$("endpoint-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!selectedEndpoint) return;
+  const params = {};
+  for (const input of $("endpoint-parameters").querySelectorAll("input,select")) {
+    if (input.value !== "") params[input.name] = input.value;
+  }
+  let body = {};
+  if (!$("body-label").hidden) {
+    try { body = JSON.parse($("endpoint-body").value || "{}"); }
+    catch { message($("endpoint-result"), "Request body must be valid JSON.", true); return; }
+  }
+  message($("endpoint-result"), "Request running…");
+  try {
+    const response = await fetch("/api/explorer/query", {
+      method: "POST",
+      headers: {"Accept": "application/json", "Content-Type": "application/json"},
+      body: JSON.stringify({service: selectedEndpoint.service, method: selectedEndpoint.method,
+        path: selectedEndpoint.path, params, body})
+    });
+    const text = await response.text();
+    let formatted = text;
+    try { formatted = JSON.stringify(JSON.parse(text), null, 2); } catch {}
+    $("endpoint-result").textContent = "HTTP " + response.status + "\\n" + formatted;
+    $("endpoint-result").classList.toggle("error", !response.ok);
+  } catch (error) {
+    message($("endpoint-result"), error.message, true);
+  }
+});
+
 loadWatchlist();
 renderWatchlist();
 loadSymbol(currentSymbol);
+loadEndpointCatalog();
