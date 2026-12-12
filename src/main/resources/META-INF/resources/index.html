@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Market Terminal</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div><span class="logo">◈</span> MARKET <strong>TERMINAL</strong><small> OPENBB EDITION</small></div>
+    <div class="top-status"><span class="pulse"></span> RESEARCH WORKSPACE</div>
+  </header>
+  <main>
+    <section class="search-panel">
+      <div>
+        <p class="eyebrow">MARKET INTELLIGENCE / EQUITIES</p>
+        <h1>Find your next insight.</h1>
+        <p class="muted">Search a company or ticker to explore market data.</p>
+      </div>
+      <form id="search-form" role="search">
+        <label class="sr-only" for="search">Company or ticker</label>
+        <input id="search" type="search" maxlength="80" placeholder="Search company or ticker, e.g. AAPL" required autocomplete="off">
+        <button type="submit">SEARCH <span>↗</span></button>
+      </form>
+      <div id="search-results" class="search-results" aria-live="polite"></div>
+    </section>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <section class="workspace">
+      <aside class="card watch-card">
+        <div class="card-heading"><span>WATCHLIST</span><span class="dim">LOCAL</span></div>
+        <div id="watchlist"></div>
+        <p class="hint">Saved in this browser.</p>
+      </aside>
+      <div class="content">
+        <section class="card instrument">
+          <div class="instrument-main">
+            <div>
+              <p class="eyebrow">EQUITY / <span id="exchange">—</span></p>
+              <h2 id="symbol">AAPL</h2>
+              <p id="company" class="muted">Loading market data…</p>
+            </div>
+            <button id="watch-button" class="outline" type="button">+ WATCHLIST</button>
+          </div>
+          <div class="quote-row">
+            <div><div class="label">LAST PRICE</div><div id="price" class="price">—</div></div>
+            <div><div class="label">CHANGE</div><div id="change" class="quote-value">—</div></div>
+            <div><div class="label">PREV CLOSE</div><div id="previous" class="quote-value">—</div></div>
+            <div><div class="label">VOLUME</div><div id="volume" class="quote-value">—</div></div>
+            <div><div class="label">MARKET CAP</div><div id="market-cap" class="quote-value">—</div></div>
+          </div>
+          <div id="quote-meta" class="hint"></div>
+        </section>
+        <div class="grid">
+          <section class="card chart-card">
+            <div class="card-heading"><span>PRICE HISTORY</span><span class="dim">LAST 6 MONTHS · CLOSE</span></div>
+            <div id="chart-message" class="hint">Loading…</div>
+            <svg id="chart" viewBox="0 0 800 240" preserveAspectRatio="none" role="img" aria-label="Closing price history"></svg>
+            <div class="chart-labels"><span id="chart-start"></span><span id="chart-end"></span></div>
+          </section>
+          <section class="card profile-card">
+            <div class="card-heading"><span>COMPANY PROFILE</span><span class="dim">OVERVIEW</span></div>
+            <p id="description" class="description muted">Loading…</p>
+            <dl><dt>SECTOR</dt><dd id="sector">—</dd><dt>INDUSTRY</dt><dd id="industry">—</dd></dl>
+          </section>
+          <section class="card">
+            <div class="card-heading"><span>FUNDAMENTALS</span><span class="dim">LATEST ANNUAL</span></div>
+            <div id="fundamentals" class="data-list muted">Loading…</div>
+            <p class="hint">Values are displayed as returned by the provider; units may vary.</p>
+          </section>
+          <section class="card">
+            <div class="card-heading"><span>COMPANY NEWS</span><span class="dim">LATEST</span></div>
+            <div id="news" class="news-list muted">Loading…</div>
+          </section>
+        </div>
+      </div>
+    </section>
+    <footer>Data via OpenBB · Quotes may be delayed · Not investment advice</footer>
+  </main>
+</body>
+</html>
