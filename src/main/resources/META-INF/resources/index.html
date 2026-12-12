@@ -76,7 +76,27 @@
         </div>
       </div>
     </section>
-    <footer>Data via OpenBB · Quotes may be delayed · Not investment advice</footer>
+    <section class="card explorer-card">
+      <div class="card-heading"><span>OPEN DATA EXPLORER</span><span class="dim" id="endpoint-count">DISCOVERING ENDPOINTS…</span></div>
+      <p class="hint">Search the live OpenAPI catalog from OpenBB and the Brazilian data service. Parameters and request schemas are loaded on demand.</p>
+      <div class="explorer-controls">
+        <label>Service <select id="explorer-service"><option value="all">All services</option><option value="openbb">OpenBB Platform</option><option value="brazil">Brazilian data</option></select></label>
+        <label>Find endpoint <input id="endpoint-search" type="search" placeholder="Search path, dataset or description"></label>
+      </div>
+      <div class="explorer-layout">
+        <div id="endpoint-list" class="endpoint-list" aria-label="Available API endpoints"></div>
+        <div class="endpoint-workspace">
+          <div id="endpoint-description" class="hint">Select an endpoint to inspect its parameters.</div>
+          <form id="endpoint-form">
+            <div id="endpoint-parameters"></div>
+            <label id="body-label" hidden>JSON request body<textarea id="endpoint-body" rows="8" spellcheck="false">{}</textarea></label>
+            <button type="submit">RUN REQUEST ↗</button>
+          </form>
+          <pre id="endpoint-result" class="endpoint-result" aria-live="polite">Results will appear here.</pre>
+        </div>
+      </div>
+    </section>
+    <footer>Data via OpenBB · Brazilian public data endpoints · Quotes may be delayed · Not investment advice</footer>
   </main>
 </body>
 </html>

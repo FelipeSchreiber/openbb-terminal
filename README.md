@@ -1,9 +1,11 @@
 # Market Terminal
 
-An independent, terminal-inspired equities dashboard built with Java 21,
-Quarkus, Lombok and DTOs. It uses an existing OpenBB Platform API for symbol
-search, quotes, six-month closing-price charts, company profiles, annual
-income statements and news. Watchlists are stored locally in the browser.
+An independent, terminal-inspired market dashboard built with Java 21,
+Quarkus, Lombok and DTOs. The equity workspace provides search, quotes, price
+history, profiles, fundamentals and news. The Data Explorer discovers the live
+OpenAPI schemas of the configured OpenBB Platform and Brazilian data API, then
+lets users invoke documented GET and POST operations without hardcoding each
+endpoint. Watchlists are stored locally in the browser.
 This project is not affiliated with Bloomberg or OpenBB.
 
 ## Requirements
@@ -41,16 +43,29 @@ networking and access to host services depend on its configuration.
 | --- | --- | --- |
 | `MARKET_PROVIDER` | `openbb` | Application provider implementation. |
 | `OPENBB_BASE_URL` | `http://127.0.0.1:6900` | OpenBB API origin reachable from the terminal container. |
-| `OPENBB_DATA_PROVIDER` | `nasdaq` | OpenBB's upstream data provider; it must support the requested endpoints. |
+| `OPENBB_DATA_PROVIDER` | `nasdaq` | OpenBB's upstream data provider for the equity dashboard. |
+| `BRAZIL_API_URL` | `http://127.0.0.1:6901` | Brazilian companion API origin. |
 | `QUARKUS_HTTP_PORT` | `8080` | Terminal HTTP port. |
 
 Add optional data-provider keys to the **OpenBB** container, not this
 application; see that repository's `.env.example`. The terminal does not
 configure credentials in an already running OpenBB process.
 
-The terminal and OpenBB API have no authentication. Do not expose either
-service publicly without independently configuring access controls. Values are
-shown as provided, and financial statement units may vary by provider.
+The Data Explorer fetches `/openapi.json` from both configured services and
+exposes only documented GET/POST operations. It loads the catalog in the browser
+rather than adding the entire endpoint catalogue to an LLM prompt, avoiding the
+context-budget failure shown in the earlier agent screenshot. Path and query
+parameters are generated from OpenAPI; POST bodies can be supplied as JSON.
+
+Start the Brazilian companion API using the instructions in
+[openbb-docker](https://github.com/FelipeSchreiber/openbb-docker). On Linux host
+networking, the default `127.0.0.1:6901` works when the companion API publishes
+that port on the host. On Docker Desktop, set `BRAZIL_API_URL` to
+`http://host.docker.internal:6901`.
+
+The terminal and upstream APIs have no authentication by default. Do not expose
+them publicly without independently configuring access controls. Provider
+coverage, credentials, rate limits and data licensing remain upstream concerns.
 
 ## Provider architecture
 
