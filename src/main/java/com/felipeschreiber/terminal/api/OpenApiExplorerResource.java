@@ -123,7 +123,7 @@ public class OpenApiExplorerResource {
         } catch (BadRequestException e) {
             throw e;
         } catch (Exception e) {
-            throw new BadGatewayException("Upstream API request failed: " + e.getMessage());
+            throw new WebApplicationException("Upstream API request failed: " + e.getMessage(), Response.Status.BAD_GATEWAY);
         }
     }
 
