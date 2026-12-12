@@ -107,7 +107,7 @@ public class OpenApiExplorerResource {
                     }
                 }
             }
-            if (targetPath.matches(".*\\\\{[^/]+}.*"))
+            if (targetPath.contains("{") && targetPath.contains("}"))
                 throw new BadRequestException("Missing required path parameter");
             String target = targetPath + (query.isEmpty() ? "" : "?" + query);
             HttpRequest.Builder request = HttpRequest.newBuilder(base.resolve(target))
