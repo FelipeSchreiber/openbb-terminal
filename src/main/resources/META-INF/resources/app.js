@@ -357,6 +357,36 @@ $("endpoint-form").addEventListener("submit", async event => {
   }
 });
 
+function renderCommandResult(result) {
+  const output = $("command-output");
+  output.textContent = JSON.stringify(result, null, 2);
+  output.classList.remove("error");
+  if (result.symbol && result.command.startsWith("DES")) loadSymbol(result.symbol);
+}
+
+$("command-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const command = $("terminal-command").value.trim();
+  if (!command) return;
+  message($("command-output"), "Executing…");
+  try {
+    const response = await fetch("/api/command", {
+      method: "POST",
+      headers: {"Accept": "application/json", "Content-Type": "application/json"},
+      body: JSON.stringify({command})
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.message || `Command failed (HTTP ${response.status})`);
+    renderCommandResult(result);
+  } catch (error) {
+    message($("command-output"), error.message, true);
+  }
+});
+
+$("terminal-command").addEventListener("keydown", event => {
+  if (event.key === "Escape") $("terminal-command").value = "";
+});
+
 loadWatchlist();
 renderWatchlist();
 loadSymbol(currentSymbol);

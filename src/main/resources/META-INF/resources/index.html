@@ -13,6 +13,16 @@
     <div class="top-status"><span class="pulse"></span> RESEARCH WORKSPACE</div>
   </header>
   <main>
+    <section class="command-panel card" aria-label="Terminal command line">
+      <div class="card-heading"><span>COMMAND LINE</span><span class="dim">BLOOMBERG-INSPIRED · HELP FOR COMMANDS</span></div>
+      <form id="command-form">
+        <label class="sr-only" for="terminal-command">Terminal command</label>
+        <span class="command-prompt">›</span>
+        <input id="terminal-command" type="text" maxlength="100" placeholder="DES PETR4 · GP AAPL · FA MSFT · HELP" autocomplete="off" spellcheck="false" required>
+        <button type="submit">EXECUTE ↵</button>
+      </form>
+      <pre id="command-output" class="command-output" aria-live="polite">Type HELP to see supported commands.</pre>
+    </section>
     <section class="search-panel">
       <div>
         <p class="eyebrow">MARKET INTELLIGENCE / EQUITIES</p>

@@ -67,6 +67,32 @@ The terminal and upstream APIs have no authentication by default. Do not expose
 them publicly without independently configuring access controls. Provider
 coverage, credentials, rate limits and data licensing remain upstream concerns.
 
+## Terminal command line and security master
+
+The command line accepts a deliberately small, explicit command grammar:
+
+| Command | Function |
+| --- | --- |
+| `HELP` | List supported commands |
+| `DES PETR4` | Security description and quote |
+| `GP AAPL` | Price history |
+| `FA MSFT` | Income statement |
+| `NEWS PETR4` | Company news |
+
+Commands are parsed against a strict allow-list; no shell, SQL, expression or
+arbitrary URL execution is possible. The first security-master snapshot includes
+a small, versioned seed of Brazilian and US equities, one Brazilian ETF and one
+B3 interest-rate future. It exposes stable internal IDs, asset class, venue,
+currency, country, instrument type and external identifiers through
+`GET /api/securities` and `GET /api/securities/{symbol}`.
+
+This is a reference-data bootstrap, not an institutional-grade golden copy.
+Before production use, replace the seed with licensed/governed security master
+feeds, add effective-dated identifier mappings, corporate actions, symbology
+history, issuer/entity relationships, calendars, trading status and persistent
+audit history. A B3 ticker is not assumed to be interchangeable with a US
+provider ticker; source-specific symbol mappings must be configured explicitly.
+
 ## Provider architecture
 
 `MarketDataProvider` defines the application contract using provider-neutral

@@ -19,3 +19,11 @@
 #endpoint-form textarea { width:100%; font-family:monospace; }
 .endpoint-result { background:#101010; border:1px solid #333; border-radius:5px; padding:12px; max-height:420px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font-size:12px; }
 @media (max-width:760px) { .explorer-layout { grid-template-columns:1fr; } .endpoint-list { max-height:280px; } }
+
+.command-panel { margin-top:22px; border-color:#604725; }
+.command-panel form { display:flex; align-items:center; max-width:none; margin:12px 0; gap:0; }
+.command-prompt { padding:14px; color:var(--accent); background:#171d25; border:1px solid #35404b; border-right:0; font-size:18px; }
+.command-panel input { font-size:15px; letter-spacing:.04em; }
+.command-panel button { min-height:46px; }
+.command-output { max-height:240px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; color:#b7c3ce; background:#0b1016; border:1px solid var(--line); padding:12px; font-size:11px; }
+@media(max-width:650px) { .command-panel form { flex-wrap:wrap; } .command-panel input { min-width:0; } .command-panel button { min-height:42px; } }
