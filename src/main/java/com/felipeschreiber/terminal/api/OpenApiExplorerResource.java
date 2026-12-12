@@ -85,15 +85,31 @@ public class OpenApiExplorerResource {
             JsonNode schema = fetch(base.resolve("/openapi.json"));
             JsonNode operation = schema.path("paths").path(path).path(method.toLowerCase(Locale.ROOT));
             if (operation.isMissingNode()) throw new BadRequestException("Operation is not present in the live OpenAPI schema");
+            String targetPath = path;
             StringBuilder query = new StringBuilder();
             JsonNode params = input.path("params");
             if (params.isObject()) {
-                params.fields().forEachRemaining(entry -> {
-                    if (!query.isEmpty()) query.append('&');
-                    query.append(encode(entry.getKey())).append('=').append(encode(entry.getValue().asText()));
-                });
+                Iterator<Map.Entry<String, JsonNode>> fields = params.fields();
+                while (fields.hasNext()) {
+                    var entry = fields.next();
+                    String key = entry.getKey();
+                    String value = entry.getValue().asText();
+                    JsonNode definition = null;
+                    for (JsonNode parameter : operation.path("parameters")) {
+                        if (key.equals(parameter.path("name").asText())) { definition = parameter; break; }
+                    }
+                    if (definition == null) throw new BadRequestException("Unknown parameter: " + key);
+                    if ("path".equals(definition.path("in").asText())) {
+                        targetPath = targetPath.replace("{" + key + "}", encode(value));
+                    } else if ("query".equals(definition.path("in").asText())) {
+                        if (!query.isEmpty()) query.append('&');
+                        query.append(encode(key)).append('=').append(encode(value));
+                    }
+                }
             }
-            String target = path + (query.isEmpty() ? "" : "?" + query);
+            if (targetPath.matches(".*\\\\{[^/]+}.*"))
+                throw new BadRequestException("Missing required path parameter");
+            String target = targetPath + (query.isEmpty() ? "" : "?" + query);
             HttpRequest.Builder request = HttpRequest.newBuilder(base.resolve(target))
                     .timeout(Duration.ofSeconds(60)).header("Accept", "application/json");
             if ("POST".equals(method)) {
