@@ -21,7 +21,11 @@ public class TerminalCommandResource {
     private final SecurityMaster securities;
 
     public TerminalCommandResource(MarketDataProviderFactory factory, SecurityMaster securities) {
-        this.market = factory.getProvider();
+        this(factory.getProvider(), securities);
+    }
+
+    public TerminalCommandResource(MarketDataProvider market, SecurityMaster securities) {
+        this.market = market;
         this.securities = securities;
     }
 
