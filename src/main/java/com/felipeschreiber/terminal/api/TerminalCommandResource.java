@@ -4,6 +4,7 @@ import com.felipeschreiber.terminal.dto.SecurityInstrument;
 import com.felipeschreiber.terminal.provider.MarketDataProvider;
 import com.felipeschreiber.terminal.provider.MarketDataProviderFactory;
 import com.felipeschreiber.terminal.service.SecurityMaster;
+import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import java.util.Locale;
@@ -20,6 +21,7 @@ public class TerminalCommandResource {
     private final MarketDataProvider market;
     private final SecurityMaster securities;
 
+    @Inject
     public TerminalCommandResource(MarketDataProviderFactory factory, SecurityMaster securities) {
         this(factory.getProvider(), securities);
     }
